@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0f5f58"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <!-- sync ring: two arcs with arrowheads -->
+  <g fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round">
+    <path d="M45.3 142.6 A84 84 0 0 1 182 63.7"/>
+    <path d="M210.7 113.4 A84 84 0 0 1 74 192.3"/>
+  </g>
+  <g fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round">
+    <path d="M193.4 47.1 L200.4 79.1 L167.6 77.7 Z"/>
+    <path d="M62.6 208.9 L55.6 176.9 L88.4 178.3 Z"/>
+  </g>
+  <!-- note page -->
+  <path d="M93 84 H143 L163 104 V172 H93 Z" fill="#fff"/>
+  <path d="M143 84 V104 H163" fill="#cdeee9"/>
+  <g stroke="#0f766e" stroke-width="6" stroke-linecap="round">
+    <path d="M106 122 H150"/>
+    <path d="M106 138 H150"/>
+    <path d="M106 154 H134"/>
+  </g>
+</svg>
