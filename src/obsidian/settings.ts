@@ -21,6 +21,8 @@ export interface Settings {
   /** Seconds after the last edit before an auto sync; 0 disables. */
   syncAfterEditSeconds: number;
   syncConfigDir: boolean;
+  /** Also sync other plugins' code inside the config folder (risky: see buildExcludes). */
+  syncPlugins: boolean;
   excludes: string;
   maxDeletes: number;
   deviceLabel: string;
@@ -47,6 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   syncOnStartup: true,
   syncAfterEditSeconds: 30,
   syncConfigDir: false,
+  syncPlugins: false,
   excludes: [".trash/", ".DS_Store", "Thumbs.db", "*.tmp", "*.icloud"].join("\n"),
   maxDeletes: 25,
   deviceLabel: defaultDeviceLabel(),

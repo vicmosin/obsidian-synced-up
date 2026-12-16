@@ -161,4 +161,59 @@ describe("DropboxClient", () => {
     await c.listFolder("/");
     expect(JSON.parse(log[0]!.body as string).path).toBe("");
   });
+
+  it("skips entries whose paths would leave the sync folder", async () => {
+    const c = client([
+      res(200, {
+        entries: [
+          { ".tag": "file", path_display: "/Obsidian/Diary/../Other/x.md", content_hash: "h", rev: "1", size: 1 },
+          { ".tag": "file", path_display: "/Obsidian/Diary/ok.md", content_hash: "h", rev: "2", size: 1 },
+        ],
+        cursor: "c",
+        has_more: false,
+      }),
+    ]);
+    const r = await c.listChanges(null);
+    expect(r.changes.map((x) => x.path)).toEqual(["ok.md"]);
+  });
+
+  it("refuses download metadata pointing outside the sync folder", async () => {
+    const meta = { ".tag": "file", path_display: "/Obsidian/Diary/../../evil.md", content_hash: "h", rev: "1", size: 1 };
+    const c = client([res(200, "x", { "Dropbox-API-Result": JSON.stringify(meta) })]);
+    await expect(c.download("a.md")).rejects.toThrow(/outside/);
+  });
+
+  it("revokes the token on disconnect", async () => {
+    const log: HttpRequest[] = [];
+    const c = client([res(200, "null")], log);
+    await c.revoke();
+    expect(log[0]!.url).toBe("https://api.dropboxapi.com/2/auth/token/revoke");
+    expect(log[0]!.headers!.Authorization).toBe("Bearer old");
+  });
+
+  it("refreshes an expired token before revoking, so the refresh token dies too", async () => {
+    const log: HttpRequest[] = [];
+    const c = client(
+      [res(401, { error_summary: "expired_access_token/" }), res(200, { access_token: "new", expires_in: 14400 }), res(200, "null")],
+      log,
+    );
+    await c.revoke();
+    expect(log[2]!.headers!.Authorization).toBe("Bearer new");
+  });
+
+  it("fails a revoke fast when offline", async () => {
+    const c = new DropboxClient({
+      appKey: "key",
+      root: "/x",
+      http: async () => {
+        throw new Error("net::ERR_INTERNET_DISCONNECTED");
+      },
+      getTokens: () => ({ accessToken: "a", refreshToken: "r", expiresAt: Date.now() + 3_600_000 }),
+      saveTokens: async () => {},
+      sleep: async () => {
+        throw new Error("should not back off");
+      },
+    });
+    await expect(c.revoke()).rejects.toThrow(/net::/);
+  });
 });

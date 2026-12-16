@@ -1,5 +1,5 @@
 import { debounce, ItemView, Notice, Platform, Plugin, type ObsidianProtocolData, type View } from "obsidian";
-import { AUTH_ACTION, authorizeUrl, createPkce, exchangeCode } from "./dropbox/auth";
+import { AUTH_ACTION, authorizeUrl, createPkce, exchangeCode, type Pkce } from "./dropbox/auth";
 import { DropboxClient } from "./dropbox/client";
 import { obsidianHttp } from "./obsidian/http";
 import { ObsidianLocalFs } from "./obsidian/localFs";
@@ -8,8 +8,9 @@ import { BUILTIN_APP_KEY, DEFAULT_SETTINGS, type Settings } from "./obsidian/set
 import { FolderPickerModal } from "./obsidian/folderPicker";
 import { SettingsTab } from "./obsidian/settingsTab";
 import { FileStateStore } from "./obsidian/stateStore";
+import { TokenStore } from "./obsidian/tokenStore";
 import { SyncEngine, type SyncResult } from "./sync/engine";
-import { normalizeRoot, PathFilter } from "./sync/paths";
+import { buildExcludes, normalizeRoot, PathFilter } from "./sync/paths";
 
 type Trigger = "manual" | "auto";
 const MAX_LOG_LINES = 1000;
@@ -28,9 +29,10 @@ export default class SyncedUpPlugin extends Plugin {
   /** Sync buttons added to note headers, by view. */
   private headerButtons = new Map<View, HTMLElement>();
   private intervalId: number | null = null;
-  private pendingAuth: { verifier: string; redirect: boolean } | null = null;
+  private pendingAuth: { verifier: string; state: string; redirect: boolean } | null = null;
   /** Prepared ahead of time: iOS only opens a browser synchronously from a tap. */
-  private pkce: { verifier: string; challenge: string } | null = null;
+  private pkce: Pkce | null = null;
+  private tokenStore!: TokenStore;
   private authModal: AuthModal | null = null;
   private settingsTab: SettingsTab | null = null;
   /** Visible progress for manual runs: mobile has no status bar. */
@@ -55,6 +57,7 @@ export default class SyncedUpPlugin extends Plugin {
   }
 
   async onload(): Promise<void> {
+    this.tokenStore = new TokenStore(this.app);
     await this.loadSettings();
     void this.preparePkce();
     this.store = new FileStateStore(this.app.vault.adapter, `${this.pluginDir}/sync-state.json`);
@@ -146,10 +149,23 @@ export default class SyncedUpPlugin extends Plugin {
 
   async loadSettings(): Promise<void> {
     this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    if (this.tokenStore.secure) {
+      const fromData = this.settings.tokens;
+      this.settings.tokens = this.tokenStore.load() ?? fromData;
+      // Move tokens saved by older versions out of data.json.
+      if (fromData) await this.persist();
+    }
+  }
+
+  /** Save settings; tokens go to secret storage when Obsidian has it. */
+  private async persist(): Promise<void> {
+    const { tokens, ...rest } = this.settings;
+    if (this.tokenStore.save(tokens)) await this.saveData({ ...rest, tokens: null });
+    else await this.saveData(this.settings);
   }
 
   async saveSettings(): Promise<void> {
-    await this.saveData(this.settings);
+    await this.persist();
     this.engine = null; // rebuilt with new settings on next sync
     this.applySchedule();
   }
@@ -188,8 +204,8 @@ export default class SyncedUpPlugin extends Plugin {
       void this.preparePkce();
       return;
     }
-    this.pendingAuth = { verifier: pkce.verifier, redirect };
-    const url = authorizeUrl(this.appKey, pkce.challenge, redirect);
+    this.pendingAuth = { verifier: pkce.verifier, state: pkce.state, redirect };
+    const url = authorizeUrl(this.appKey, pkce.challenge, redirect, pkce.state);
     this.log(`Sign-in started (${redirect ? "redirect" : "code"})`);
     this.authModal?.close();
     this.authModal = new AuthModal(this.app, url, redirect ? null : (code) => void this.completeAuth(code));
@@ -202,7 +218,15 @@ export default class SyncedUpPlugin extends Plugin {
       new Notice(`Dropbox: ${params.error_description ?? params.error}`);
       return;
     }
-    if (params.code) await this.completeAuth(params.code);
+    if (!params.code) return;
+    // Only accept the redirect for the sign-in this device started.
+    const pending = this.pendingAuth;
+    if (!pending?.redirect || params.state !== pending.state) {
+      new Notice("Dropbox: this sign-in link does not match the one started here. Start again from settings.");
+      this.log("Ignored a sign-in redirect with an unexpected state");
+      return;
+    }
+    await this.completeAuth(params.code);
   }
 
   private async completeAuth(code: string): Promise<void> {
@@ -223,7 +247,7 @@ export default class SyncedUpPlugin extends Plugin {
       await this.saveSettings();
       this.settingsTab?.display();
       new Notice(`Connected to Dropbox as ${account.name}`);
-      this.log(`Connected as ${account.email}`);
+      this.log("Connected to Dropbox");
     } catch (e) {
       new Notice(`Dropbox sign-in failed: ${errMsg(e)}`);
       this.log(`Sign-in failed: ${errMsg(e)}`);
@@ -262,6 +286,14 @@ export default class SyncedUpPlugin extends Plugin {
   }
 
   async disconnect(): Promise<void> {
+    await this.whenIdle();
+    try {
+      // Invalidate the refresh token at Dropbox too, not just forget it here.
+      await this.client().revoke();
+      this.log("Dropbox access revoked");
+    } catch (e) {
+      this.log(`Could not revoke Dropbox access (${errMsg(e)}); remove it at dropbox.com/account/connected_apps`);
+    }
     this.settings.tokens = null;
     this.settings.accountName = "";
     await this.saveSettings();
@@ -283,7 +315,7 @@ export default class SyncedUpPlugin extends Plugin {
       getTokens: () => this.settings.tokens,
       saveTokens: async (t) => {
         this.settings.tokens = t;
-        await this.saveData(this.settings);
+        await this.persist();
       },
     });
   }
@@ -292,11 +324,15 @@ export default class SyncedUpPlugin extends Plugin {
     if (this.engine) return this.engine;
     const s = this.settings;
     const cfg = this.app.vault.configDir;
-    const patterns = s.excludes.split("\n");
-    // Never sync our own state/tokens or per-device workspace layout.
-    patterns.push(`${this.pluginDir}/`, `${cfg}/workspace.json`, `${cfg}/workspace-mobile.json`);
-    if (!s.syncConfigDir) patterns.push(`${cfg}/`);
-    const filter = new PathFilter(patterns);
+    const filter = new PathFilter(
+      buildExcludes({
+        excludes: s.excludes,
+        configDir: cfg,
+        pluginDir: this.pluginDir,
+        syncConfigDir: s.syncConfigDir,
+        syncPlugins: s.syncPlugins,
+      }),
+    );
     this.engine = new SyncEngine(new ObsidianLocalFs(this.app.vault.adapter, (p) => filter.excluded(p)), this.client(), this.store, {
       root: s.remoteRoot,
       filter,
@@ -479,7 +515,7 @@ export default class SyncedUpPlugin extends Plugin {
   private recordOutcome(summary: string, completed: boolean): void {
     if (completed) this.settings.lastSync = Date.now();
     this.settings.lastSyncSummary = summary;
-    void this.saveData(this.settings);
+    void this.persist();
     this.settingsTab?.refreshStatus();
   }
 

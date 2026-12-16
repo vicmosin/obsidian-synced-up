@@ -1,5 +1,5 @@
 import { normalizePath as obsidianNormalize, type DataAdapter } from "obsidian";
-import { cleanSlashes as exact } from "../sync/paths";
+import { cleanSlashes as exact, isSafeRelPath } from "../sync/paths";
 import { mapLimit } from "../sync/pool";
 import type { LocalFs, LocalStat } from "../sync/types";
 
@@ -37,7 +37,7 @@ export class ObsidianLocalFs implements LocalFs {
   }
 
   async write(path: string, data: ArrayBuffer): Promise<LocalStat> {
-    const p = obsidianNormalize(path);
+    const p = safe(obsidianNormalize(path));
     await this.ensureParent(p);
     await this.adapter.writeBinary(p, data);
     const st = await this.adapter.stat(p);
@@ -72,7 +72,7 @@ export class ObsidianLocalFs implements LocalFs {
   }
 
   async rename(from: string, to: string): Promise<void> {
-    const t = obsidianNormalize(to);
+    const t = safe(obsidianNormalize(to));
     await this.ensureParent(t);
     await this.adapter.rename(exact(from), t);
   }
@@ -90,4 +90,10 @@ export class ObsidianLocalFs implements LocalFs {
       if (!(await this.adapter.exists(cur))) await this.adapter.mkdir(cur);
     }
   }
+}
+
+/** Last line of defence: nothing the sync writes may land outside the vault. */
+function safe(path: string): string {
+  if (!isSafeRelPath(path)) throw new Error(`Refusing to write outside the vault: ${path}`);
+  return path;
 }
