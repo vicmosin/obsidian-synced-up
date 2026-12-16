@@ -1,4 +1,6 @@
-import type { App } from "obsidian";
+import { requireApiVersion, type App } from "obsidian";
+
+const SECRET_STORAGE_VERSION = "1.11.4";
 import type { Tokens } from "../dropbox/auth";
 
 /**
@@ -17,11 +19,11 @@ export class TokenStore {
 
   /** Secret storage exists on this Obsidian version. */
   get secure(): boolean {
-    return typeof this.app.secretStorage?.getSecret === "function";
+    return requireApiVersion(SECRET_STORAGE_VERSION);
   }
 
   load(): Tokens | null {
-    if (!this.secure) return null;
+    if (!requireApiVersion(SECRET_STORAGE_VERSION)) return null;
     const raw = this.app.secretStorage.getSecret(this.id);
     if (!raw) return null;
     try {
@@ -33,7 +35,7 @@ export class TokenStore {
 
   /** Returns false when secret storage is unavailable; the caller keeps tokens in data.json. */
   save(tokens: Tokens | null): boolean {
-    if (!this.secure) return false;
+    if (!requireApiVersion(SECRET_STORAGE_VERSION)) return false;
     this.app.secretStorage.setSecret(this.id, tokens ? JSON.stringify(tokens) : "");
     return true;
   }

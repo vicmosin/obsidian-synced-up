@@ -67,7 +67,7 @@ export function fromRemotePath(root: string, remote: string): string | null {
  */
 export function isSafeRelPath(path: string): boolean {
   if (!path || path.startsWith("/") || path.includes("\\")) return false;
-  if (/[\u0000-\u001f]/.test(path)) return false;
+  for (let i = 0; i < path.length; i++) if (path.charCodeAt(i) < 0x20) return false;
   if (/^[A-Za-z]:(\/|$)/.test(path)) return false;
   return path.split("/").every((seg) => seg !== "" && seg !== "." && seg !== "..");
 }

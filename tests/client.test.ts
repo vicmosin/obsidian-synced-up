@@ -143,7 +143,7 @@ describe("DropboxClient", () => {
       ],
       log,
     );
-    const l = await c.listFolder("/Notes/");
+    const l = await c.listFolder("/Notes/", ".obsidian");
     expect(l).toEqual({
       path: "/Notes",
       isVault: true,
@@ -158,7 +158,7 @@ describe("DropboxClient", () => {
   it("lists the Dropbox root with an empty path", async () => {
     const log: HttpRequest[] = [];
     const c = client([res(200, { entries: [], cursor: "c", has_more: false })], log);
-    await c.listFolder("/");
+    await c.listFolder("/", ".obsidian");
     expect(JSON.parse(log[0]!.body as string).path).toBe("");
   });
 

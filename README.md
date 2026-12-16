@@ -78,6 +78,15 @@ When you do sync `.obsidian`, other plugins (`.obsidian/plugins/`) are still lef
 unless you also turn on *Also sync plugins*. Plugin code runs with full access on every
 device, so only turn that on if nobody else can write to the Dropbox folder.
 
+## Accounts and network use
+
+- **A Dropbox account is required.** The plugin syncs your vault with a folder in it.
+- **Network use:** the plugin connects only to Dropbox (`www.dropbox.com` to sign in,
+  `api.dropboxapi.com` and `content.dropboxapi.com` to list, download, upload and delete
+  files in the folder you chose). That is the whole point of the plugin: without it there is
+  nothing to sync with.
+- No other services, no telemetry, no ads, no payment.
+
 ## Privacy and security
 
 - No server: the plugin talks only to Dropbox's API, directly from your device. No analytics.

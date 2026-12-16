@@ -2,7 +2,7 @@ import { App, Modal, Setting } from "obsidian";
 import type { FolderListing } from "../dropbox/client";
 
 export interface FolderSource {
-  listFolder(absPath: string): Promise<FolderListing>;
+  listFolder(absPath: string, configDir: string): Promise<FolderListing>;
   createFolder(absPath: string): Promise<string>;
 }
 
@@ -37,7 +37,7 @@ export class FolderPickerModal extends Modal {
     contentEl.createEl("p", { text: "Loading…", cls: "synced-up-muted" });
     let listing: FolderListing;
     try {
-      listing = await this.source.listFolder(path);
+      listing = await this.source.listFolder(path, this.app.vault.configDir);
     } catch (e) {
       if (token !== this.loading) return;
       // The saved folder may have been moved or deleted: start from the root.
@@ -60,18 +60,18 @@ export class FolderPickerModal extends Modal {
       text: "Tap a folder name to open it. Tap Select next to the folder that holds your vault.",
       cls: "synced-up-muted",
     });
-    contentEl.createEl("div", { text: listing.path || "/ (Dropbox root)", cls: "synced-up-picker-path" });
+    contentEl.createDiv({ text: listing.path || "/ (Dropbox root)", cls: "synced-up-picker-path" });
     if (listing.isVault) {
-      contentEl.createEl("div", { text: "✓ You are inside an Obsidian vault", cls: "synced-up-picker-vault" });
+      contentEl.createDiv({ text: "✓ You are inside an Obsidian vault", cls: "synced-up-picker-vault" });
     }
 
-    const list = contentEl.createEl("div", { cls: "synced-up-picker-list" });
+    const list = contentEl.createDiv({ cls: "synced-up-picker-list" });
     if (listing.path) {
       const up = listing.path.slice(0, listing.path.lastIndexOf("/"));
       this.row(list, "⬆  Back", () => void this.show(up), null);
     }
     if (listing.folders.length === 0) {
-      list.createEl("div", { text: "No subfolders", cls: "synced-up-muted synced-up-picker-row" });
+      list.createDiv({ text: "No subfolders", cls: "synced-up-muted synced-up-picker-row" });
     }
     for (const f of listing.folders) {
       this.row(list, `📁  ${f.name}`, () => void this.show(f.path), () => this.pick(f.path));
@@ -113,8 +113,8 @@ export class FolderPickerModal extends Modal {
   }
 
   private row(parent: HTMLElement, text: string, onOpen: () => void, onSelect: (() => void) | null): void {
-    const el = parent.createEl("div", { cls: "synced-up-picker-row" });
-    const label = el.createEl("span", { text, cls: "synced-up-picker-name" });
+    const el = parent.createDiv({ cls: "synced-up-picker-row" });
+    const label = el.createSpan({ text, cls: "synced-up-picker-name" });
     label.setAttr("role", "button");
     label.setAttr("tabindex", "0");
     label.addEventListener("click", onOpen);

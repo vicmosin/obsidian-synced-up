@@ -88,10 +88,7 @@ export class LogModal extends Modal {
         new Notice("Log copied");
       }),
     );
-    const pre = this.contentEl.createEl("pre", { text });
-    pre.style.whiteSpace = "pre-wrap";
-    pre.style.fontSize = "0.8em";
-    pre.style.userSelect = "text";
+    this.contentEl.createEl("pre", { text, cls: "synced-up-log" });
   }
   onClose(): void {
     this.contentEl.empty();
@@ -120,11 +117,9 @@ export class AuthModal extends Modal {
         ? "Sign in to Dropbox and allow access. Dropbox then shows a code: copy it and paste it below."
         : "Sign in to Dropbox and allow access. You will be returned to Obsidian automatically.",
     });
-    const link = contentEl.createEl("a", { text: "Open Dropbox sign-in", href: this.url, cls: "mod-cta" });
+    const link = contentEl.createEl("a", { text: "Open Dropbox sign-in", href: this.url, cls: "mod-cta synced-up-auth-link" });
     link.setAttr("target", "_blank");
     link.setAttr("rel", "noopener");
-    link.style.display = "inline-block";
-    link.style.margin = "0.5em 0 1em";
     if (!this.onSubmit) return;
     new Setting(contentEl).setName("Code").addText((t) => t.onChange((v) => (this.code = v)));
     new Setting(contentEl).addButton((b) =>
