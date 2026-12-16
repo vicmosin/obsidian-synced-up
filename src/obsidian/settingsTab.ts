@@ -1,6 +1,6 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import type SyncedUpPlugin from "../main";
-import { destructive } from "./ui";
+import { markDestructive } from "./ui";
 
 export class SettingsTab extends PluginSettingTab {
   private statusEl: HTMLElement | null = null;
@@ -21,7 +21,7 @@ export class SettingsTab extends PluginSettingTab {
       .setName(connected ? `Connected${s.accountName ? `: ${s.accountName}` : ""}` : "Not connected");
     if (connected) {
       account.addButton((b) =>
-        destructive(b.setButtonText("Disconnect")).onClick(async () => {
+        markDestructive(b.setButtonText("Disconnect")).onClick(async () => {
           await this.plugin.disconnect();
           this.display();
         }),

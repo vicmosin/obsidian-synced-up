@@ -6,6 +6,10 @@ import type { Tokens } from "../dropbox/auth";
  * storage, outside the vault, so tools that copy or sync the vault folder
  * (iCloud, git, Obsidian Sync) never carry the refresh token along. Older
  * versions fall back to the plugin's data.json.
+ *
+ * Each secretStorage use sits inside its own requireApiVersion("1.11.4")
+ * check with a literal version: that is the guard the Obsidian directory's
+ * scanner recognises.
  */
 export class TokenStore {
   private readonly id: string;
@@ -14,10 +18,6 @@ export class TokenStore {
     // Secret IDs are app-wide; one per vault, so two vaults can use two accounts.
     this.id = `synced-up-dropbox-${fnv1a(app.vault.getName())}`;
   }
-
-  // Each secretStorage use sits inside its own requireApiVersion("1.11.4")
-  // check with a literal version: that is the guard the Obsidian directory's
-  // scanner recognises.
 
   /** Secret storage exists on this Obsidian version. */
   get secure(): boolean {

@@ -1,6 +1,6 @@
 import { App, Modal, Notice, Setting } from "obsidian";
 import type { Action } from "../sync/plan";
-import { destructive } from "./ui";
+import { markDestructive } from "./ui";
 
 const LABELS: Record<Action["kind"], string> = {
   pull: "⬇ Download",
@@ -65,7 +65,7 @@ export class ConfirmModal extends Modal {
     if (this.onPreview) s.addButton((b) => b.setButtonText("Show details").onClick(() => { this.close(); this.onPreview!(); }));
     s.addButton((b) => b.setButtonText("Cancel").onClick(() => this.close()));
     s.addButton((b) =>
-      destructive(b.setButtonText(this.confirmText)).onClick(() => {
+      markDestructive(b.setButtonText(this.confirmText)).onClick(() => {
         this.close();
         this.onConfirm();
       }),

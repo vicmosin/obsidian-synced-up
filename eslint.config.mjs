@@ -3,8 +3,9 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import obsidianmd from "eslint-plugin-obsidianmd";
 
 export default defineConfig([
-  // Build output, build script, tests (run in Node) and the website are not plugin code.
-  globalIgnores(["node_modules", "main.js", "esbuild.config.mjs", "tests", "docs", "assets", "scripts"]),
+  // Not plugin code: build output and script, tests (run in Node), the website, the icon
+  // source and the README animation (scripts/, which the directory scanner skips too).
+  globalIgnores(["node_modules", "main.js", "esbuild.config.mjs", "tests", "docs", "assets", "scripts/readme-animation"]),
   ...obsidianmd.configs.recommended,
   {
     languageOptions: {
