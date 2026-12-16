@@ -13,6 +13,7 @@ permissions:
   # Build provenance attestations for the release assets.
   id-token: write
   attestations: write
+  artifact-metadata: write
 
 concurrency:
   group: release
