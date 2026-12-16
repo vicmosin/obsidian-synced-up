@@ -10,6 +10,9 @@ on:
 
 permissions:
   contents: write
+  # Build provenance attestations for the release assets.
+  id-token: write
+  attestations: write
 
 concurrency:
   group: release
@@ -52,6 +55,14 @@ jobs:
         run: npm test
       - if: steps.version.outputs.exists == 'false'
         run: npm run build
+      - name: Attest build provenance
+        if: steps.version.outputs.exists == 'false'
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
       - name: Create release
         if: steps.version.outputs.exists == 'false'
         env:
