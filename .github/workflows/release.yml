@@ -35,8 +35,10 @@ jobs:
           fi
       - name: Check versions agree
         if: steps.version.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          v=${{ steps.version.outputs.version }}
+          v="$VERSION"
           test "$(jq -r .version package.json)" = "$v" || { echo "package.json version differs from manifest.json"; exit 1; }
           jq -e --arg v "$v" 'has($v)' versions.json >/dev/null || { echo "versions.json has no entry for $v"; exit 1; }
       - uses: actions/setup-node@v4
@@ -54,6 +56,7 @@ jobs:
         if: steps.version.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "${{ steps.version.outputs.version }}" main.js manifest.json styles.css \
-            --target "$GITHUB_SHA" --title "${{ steps.version.outputs.version }}" --generate-notes
+          gh release create "$VERSION" main.js manifest.json styles.css \
+            --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
