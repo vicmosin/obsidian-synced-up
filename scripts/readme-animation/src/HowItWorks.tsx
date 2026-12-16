@@ -17,7 +17,6 @@ const BG = "#fbf7f8";
 const FONT = "Inter, 'Helvetica Neue', Arial, sans-serif";
 
 const W = 960;
-const H = 480;
 const PHONE = { x: 70, y: 110, w: 190, h: 330 };
 const CLOUD = { x: W / 2, y: 250 };
 const MAC = { x: 650, y: 110, w: 260, h: 214 };
