@@ -18,14 +18,22 @@ function base64url(bytes: Uint8Array): string {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-export async function createPkce(): Promise<{ verifier: string; challenge: string }> {
+export interface Pkce {
+  verifier: string;
+  challenge: string;
+  /** Echoed back on the redirect; ties the callback to the sign-in we started. */
+  state: string;
+}
+
+export async function createPkce(): Promise<Pkce> {
   const verifier = base64url(crypto.getRandomValues(new Uint8Array(48)));
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-  return { verifier, challenge: base64url(new Uint8Array(digest)) };
+  const state = base64url(crypto.getRandomValues(new Uint8Array(24)));
+  return { verifier, challenge: base64url(new Uint8Array(digest)), state };
 }
 
 /** redirect=false → Dropbox shows a code the user pastes back (always works). */
-export function authorizeUrl(appKey: string, challenge: string, redirect: boolean): string {
+export function authorizeUrl(appKey: string, challenge: string, redirect: boolean, state: string): string {
   const p = new URLSearchParams({
     client_id: appKey,
     response_type: "code",
@@ -33,7 +41,10 @@ export function authorizeUrl(appKey: string, challenge: string, redirect: boolea
     code_challenge_method: "S256",
     token_access_type: "offline",
   });
-  if (redirect) p.set("redirect_uri", REDIRECT_URI);
+  if (redirect) {
+    p.set("redirect_uri", REDIRECT_URI);
+    p.set("state", state);
+  }
   return `https://www.dropbox.com/oauth2/authorize?${p}`;
 }
 

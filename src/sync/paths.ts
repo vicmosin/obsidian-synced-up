@@ -55,7 +55,21 @@ export function fromRemotePath(root: string, remote: string): string | null {
   const pk = p.toLowerCase();
   if (pk === r) return "";
   if (!pk.startsWith(r + "/")) return null;
-  return p.slice(r.length + 1);
+  const rel = p.slice(r.length + 1);
+  return isSafeRelPath(rel) ? rel : null;
+}
+
+/**
+ * A vault-relative path that cannot point outside the vault: no "." or ".."
+ * segments, no empty segments, not absolute, no control characters. Dropbox
+ * never returns such names, but paths from the network are checked anyway
+ * before they become file system writes.
+ */
+export function isSafeRelPath(path: string): boolean {
+  if (!path || path.startsWith("/") || path.includes("\\")) return false;
+  if (/[\u0000-\u001f]/.test(path)) return false;
+  if (/^[A-Za-z]:(\/|$)/.test(path)) return false;
+  return path.split("/").every((seg) => seg !== "" && seg !== "." && seg !== "..");
 }
 
 export function conflictPath(path: string, date: Date, label: string): string {
@@ -100,4 +114,29 @@ export class PathFilter {
     const p = normalizePath(path);
     return this.res.some((r) => r.test(p));
   }
+}
+
+export interface ExcludeOptions {
+  /** User patterns, one per line. */
+  excludes: string;
+  /** Usually ".obsidian". */
+  configDir: string;
+  /** This plugin's folder (state, tokens, log). */
+  pluginDir: string;
+  syncConfigDir: boolean;
+  /**
+   * Sync other plugins' code. Off unless asked for: anyone who can write to
+   * the Dropbox folder could otherwise plant a plugin that runs on every device.
+   */
+  syncPlugins: boolean;
+}
+
+/** All exclude patterns for a sync, including the ones users cannot turn off. */
+export function buildExcludes(o: ExcludeOptions): string[] {
+  const patterns = o.excludes.split("\n");
+  // Never sync our own state/tokens or per-device workspace layout.
+  patterns.push(`${o.pluginDir}/`, `${o.configDir}/workspace.json`, `${o.configDir}/workspace-mobile.json`);
+  if (!o.syncConfigDir) patterns.push(`${o.configDir}/`);
+  else if (!o.syncPlugins) patterns.push(`${o.configDir}/plugins/`);
+  return patterns;
 }

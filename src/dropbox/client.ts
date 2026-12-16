@@ -159,6 +159,20 @@ export class DropboxClient implements RemoteFs {
     return j.metadata.path_display;
   }
 
+  /**
+   * Invalidate the access and refresh token at Dropbox (disconnect). Refreshes
+   * once if the access token expired, but never backs off and retries: an
+   * offline disconnect should fail fast, not hang.
+   */
+  async revoke(): Promise<void> {
+    for (const force of [false, true]) {
+      const token = await this.accessToken(force);
+      const res = await this.o.http({ url: `${API}/auth/token/revoke`, method: "POST", headers: { Authorization: `Bearer ${token}` } });
+      if (res.status === 200) return;
+      if (res.status !== 401 || force) throw new DropboxApiError(res.status, res.text, "auth/token/revoke");
+    }
+  }
+
   async currentAccount(): Promise<{ name: string; email: string }> {
     const j = (await this.rpc("users/get_current_account", null)) as { name: { display_name: string }; email: string };
     return { name: j.name.display_name, email: j.email };

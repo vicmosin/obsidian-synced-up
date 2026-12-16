@@ -95,13 +95,28 @@ export class SettingsTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName(`Sync ${this.app.vault.configDir} folder`)
-      .setDesc("Settings, themes and plugins. Off by default: phones and computers usually want different settings.")
+      .setDesc("Settings, themes and snippets. Off by default: phones and computers usually want different settings.")
       .addToggle((t) =>
         t.setValue(s.syncConfigDir).onChange(async (v) => {
           s.syncConfigDir = v;
           await this.plugin.saveSettings();
+          this.display();
         }),
       );
+
+    if (s.syncConfigDir) {
+      new Setting(containerEl)
+        .setName("Also sync plugins")
+        .setDesc(
+          "Installs plugin code from Dropbox on this device. Only turn on if nobody else can write to this Dropbox folder (for example, it is not shared): a plugin placed there would run here with full access.",
+        )
+        .addToggle((t) =>
+          t.setValue(s.syncPlugins).onChange(async (v) => {
+            s.syncPlugins = v;
+            await this.plugin.saveSettings();
+          }),
+        );
+    }
 
     new Setting(containerEl)
       .setName("Excluded paths")
@@ -155,9 +170,10 @@ export class SettingsTab extends PluginSettingTab {
         t.setPlaceholder("built-in").setValue(s.appKey).onChange(async (v) => {
           const next = v.trim();
           if (next === s.appKey) return;
-          s.appKey = next;
+          // Disconnect first: revoking needs the key the tokens were issued for.
           if (s.tokens) await this.plugin.disconnect();
-          else await this.plugin.saveSettings();
+          s.appKey = next;
+          await this.plugin.saveSettings();
         }),
       );
   }
