@@ -96,6 +96,8 @@ device, so only turn that on if nobody else can write to the Dropbox folder.
   vault; older versions keep them in the plugin's `data.json`.
 - *Disconnect* revokes the tokens at Dropbox, not just on the device.
 - Full policy: <https://vicmosin.github.io/obsidian-synced-up/privacy.html>
+- Release files are built by GitHub Actions with signed build provenance. To check a
+  download: `gh attestation verify main.js --repo vicmosin/obsidian-synced-up`.
 
 ## Development
 
