@@ -245,7 +245,7 @@ export default class SyncedUpPlugin extends Plugin {
       const account = await this.client().currentAccount();
       this.settings.accountName = `${account.name} (${account.email})`;
       await this.saveSettings();
-      this.settingsTab?.display();
+      this.settingsTab?.redraw();
       new Notice(`Connected to Dropbox as ${account.name}`);
       this.log("Connected to Dropbox");
     } catch (e) {
@@ -264,7 +264,7 @@ export default class SyncedUpPlugin extends Plugin {
           this.log(`Saving folder failed: ${errMsg(e)}`);
           return;
         }
-        this.settingsTab?.display();
+        this.settingsTab?.redraw();
         this.log(`Dropbox folder set to ${path}`);
         new Notice(`Dropbox folder: ${path}. Checking what needs to sync…`);
         // Show the plan right away, so it is clear what happens next.
