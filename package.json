@@ -1,6 +1,6 @@
 {
   "name": "synced-up",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Reliable two-way Dropbox sync for Obsidian (built for iOS).",
   "main": "main.js",
   "type": "module",
