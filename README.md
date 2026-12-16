@@ -29,9 +29,11 @@ by another app) are recognised by content and **not transferred again**.
 | ![Edited on two devices: both versions are kept side by side](docs/screenshots/conflict-both-versions-kept.png) | ![Sync preview: what will be downloaded, uploaded, kept as a conflict or deleted](docs/screenshots/sync-preview.png) |
 | **Both versions kept** when a note changed in two places | **Preview** every change before it happens |
 | ![Settings: connected account, sync status, Dropbox folder, when to sync](docs/screenshots/settings.png) | ![Choosing the Dropbox folder that holds the vault](docs/screenshots/choose-dropbox-folder.png) |
-| **Settings**, including in Obsidian's settings search | **Pick the Dropbox folder** your vault already lives in |
+| **Settings**: account, sync status, folder, when to sync | **Pick the Dropbox folder** your vault already lives in |
 
-![On iPhone: sync result, the sync button in the note header, and the settings](docs/screenshots/iphone.png)
+![Obsidian's mobile interface: sync result, the sync button in the note header, and the settings](docs/screenshots/iphone.png)
+
+*Obsidian's mobile interface, as on iPhone: the sync result, the ↻ button in the note header, and the settings.*
 
 ## Modes
 
@@ -107,8 +109,9 @@ device, so only turn that on if nobody else can write to the Dropbox folder.
   vault; older versions keep them in the plugin's `data.json`.
 - *Disconnect* revokes the tokens at Dropbox, not just on the device.
 - Full policy: <https://vicmosin.github.io/obsidian-synced-up/privacy.html>
-- Release files are built by GitHub Actions with signed build provenance. To check a
-  download: `gh attestation verify main.js --repo vicmosin/obsidian-synced-up`.
+- Release files (`main.js`, `manifest.json`, `styles.css`) are built by GitHub Actions with
+  signed build provenance. To check a download:
+  `gh attestation verify main.js --repo vicmosin/obsidian-synced-up`.
 
 ## Development
 
