@@ -22,6 +22,17 @@ official Dropbox client; this plugin syncs the same folder from the phone.
 Files that are already identical on both sides (e.g. a vault previously downloaded
 by another app) are recognised by content and **not transferred again**.
 
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Edited on two devices: both versions are kept side by side](docs/screenshots/conflict-both-versions-kept.png) | ![Sync preview: what will be downloaded, uploaded, kept as a conflict or deleted](docs/screenshots/sync-preview.png) |
+| **Both versions kept** when a note changed in two places | **Preview** every change before it happens |
+| ![Settings: connected account, sync status, Dropbox folder, when to sync](docs/screenshots/settings.png) | ![Choosing the Dropbox folder that holds the vault](docs/screenshots/choose-dropbox-folder.png) |
+| **Settings**, including in Obsidian's settings search | **Pick the Dropbox folder** your vault already lives in |
+
+![On iPhone: sync result, the sync button in the note header, and the settings](docs/screenshots/iphone.png)
+
 ## Modes
 
 - **Manual** — sync only when you tap the ribbon button or run *Sync now*.
