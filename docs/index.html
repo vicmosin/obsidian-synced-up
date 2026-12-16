@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Synced Up: two-way Dropbox sync for Obsidian</title>
+  <meta name="description" content="Synced Up is a free, open-source Obsidian plugin that keeps a vault and a Dropbox folder in sync, built for Obsidian on iPhone and iPad.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-64.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.svg" alt="Synced Up icon">
+    <div>
+      <h1>Synced Up</h1>
+      <p class="tagline">Reliable two-way sync between an Obsidian vault and Dropbox. Built for iPhone and iPad, works everywhere Obsidian runs.</p>
+    </div>
+  </header>
+
+  <p>Synced Up is a free, open-source plugin for <a href="https://obsidian.md">Obsidian</a>. It keeps the notes on your phone
+  in sync with a folder in your Dropbox, so you can keep using the Dropbox desktop app on your computer and edit the same
+  vault on the go.</p>
+
+  <p><a class="button" href="https://github.com/vicmosin/obsidian-synced-up">Get it on GitHub</a></p>
+
+  <h2>Why it is safe for your notes</h2>
+  <div class="cards">
+    <div class="card"><h3>Compares content</h3><p>Uses Dropbox's content hash instead of timestamps, so nothing is copied twice or missed.</p></div>
+    <div class="card"><h3>Never overwrites</h3><p>An upload only succeeds if Dropbox still has the version we saw. Conflicts keep both copies.</p></div>
+    <div class="card"><h3>Asks before deleting</h3><p>Large deletions pause for your confirmation, and local deletions go to the vault's trash.</p></div>
+    <div class="card"><h3>Survives interruptions</h3><p>Progress is saved as it goes; if iOS closes the app, the next sync just continues.</p></div>
+  </div>
+
+  <h2>How it uses your Dropbox</h2>
+  <p>You sign in on Dropbox's own page and choose one folder that holds your vault. The plugin only reads and writes files
+  inside that folder, and only from your device: there is no Synced Up server, and the developer never sees your files,
+  your account or your notes. See the <a href="privacy.html">privacy policy</a>.</p>
+  <p>The plugin asks for access to your whole Dropbox (not just an "app folder") so you can pick the folder your vault
+  already lives in, the same one your computer syncs with the Dropbox desktop app.</p>
+
+  <h2>Get started</h2>
+  <ol>
+    <li>Install <em>Synced Up</em> from Obsidian's community plugins (or with <a href="https://github.com/TfTHacker/obsidian42-brat">BRAT</a>: <code>vicmosin/obsidian-synced-up</code>).</li>
+    <li>Open its settings and tap <strong>Connect</strong> to sign in to Dropbox.</li>
+    <li>Choose the Dropbox folder that holds your vault, check the preview, and sync.</li>
+  </ol>
+  <p>You can disconnect at any time in the plugin settings, or at
+  <a href="https://www.dropbox.com/account/connected_apps">dropbox.com/account/connected_apps</a>.</p>
+
+  <h2>Support</h2>
+  <p>Questions and bug reports: <a href="https://github.com/vicmosin/obsidian-synced-up/issues">GitHub issues</a>.</p>
+
+  <footer>
+    Synced Up is an independent project. It is not made, endorsed or sponsored by Dropbox or Obsidian.
+    · <a href="privacy.html">Privacy policy</a> · MIT licensed
+  </footer>
+</main>
+</body>
+</html>

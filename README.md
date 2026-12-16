@@ -74,6 +74,18 @@ phone and a computer usually want different settings and plugins. Per-device fil
 (`workspace.json`, `workspace-mobile.json`) and this plugin's own folder (state, tokens,
 log) are never synced.
 
+When you do sync `.obsidian`, other plugins (`.obsidian/plugins/`) are still left out
+unless you also turn on *Also sync plugins*. Plugin code runs with full access on every
+device, so only turn that on if nobody else can write to the Dropbox folder.
+
+## Privacy and security
+
+- No server: the plugin talks only to Dropbox's API, directly from your device. No analytics.
+- Dropbox tokens are kept in Obsidian's secret storage (Obsidian 1.11.4+), outside the
+  vault; older versions keep them in the plugin's `data.json`.
+- *Disconnect* revokes the tokens at Dropbox, not just on the device.
+- Full policy: <https://vicmosin.github.io/obsidian-synced-up/privacy.html>
+
 ## Development
 
 ```bash
@@ -88,6 +100,7 @@ The sync logic is independent of Obsidian:
 - `src/sync/engine.ts`: fetch remote delta → scan vault → plan → execute with checkpoints
 - `src/dropbox/`: Dropbox HTTP API client and PKCE auth
 - `src/obsidian/`: vault adapter, state file, settings and UI
+- `docs/`: website and privacy policy (GitHub Pages); `assets/icon.svg` is the icon source
 
 To release, bump `version` in `manifest.json`, `package.json` and `versions.json`
 and merge to `main`. GitHub Actions then builds and publishes the release that BRAT installs.
