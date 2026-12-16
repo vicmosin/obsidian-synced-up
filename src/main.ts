@@ -95,8 +95,8 @@ export default class SyncedUpPlugin extends Plugin {
       this.refreshHeaderButtons();
       if (this.isAuto() && this.settings.syncOnStartup) void this.sync("auto");
     });
-    this.registerDomEvent(document, "visibilitychange", () => {
-      if (document.visibilityState === "visible" && this.isAuto() && this.settings.syncOnStartup) void this.sync("auto");
+    this.registerDomEvent(activeDocument, "visibilitychange", () => {
+      if (activeDocument.visibilityState === "visible" && this.isAuto() && this.settings.syncOnStartup) void this.sync("auto");
     });
     const onEdit = () => {
       if (!this.isAuto() || !this.settings.syncAfterEditSeconds) return;
@@ -148,7 +148,7 @@ export default class SyncedUpPlugin extends Plugin {
   // ---- settings ---------------------------------------------------------
 
   async loadSettings(): Promise<void> {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, (await this.loadData()) as Partial<Settings> | null);
     if (this.tokenStore.secure) {
       const fromData = this.settings.tokens;
       this.settings.tokens = this.tokenStore.load() ?? fromData;

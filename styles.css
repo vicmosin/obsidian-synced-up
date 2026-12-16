@@ -50,3 +50,13 @@
 .synced-up-picker-name:hover {
   background: var(--background-modifier-hover);
 }
+
+.synced-up-log {
+  white-space: pre-wrap;
+  font-size: 0.8em;
+  user-select: text;
+}
+.synced-up-auth-link {
+  display: inline-block;
+  margin: 0.5em 0 1em;
+}

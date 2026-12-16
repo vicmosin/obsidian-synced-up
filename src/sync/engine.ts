@@ -133,7 +133,7 @@ export class SyncEngine {
         const path = "path" in a ? a.path : a.key;
         if (e instanceof Deferred || e instanceof RemoteConflictError) {
           result.deferred.push(path);
-          log(`Deferred ${a.kind} ${path}: ${(e as Error).message}`);
+          log(`Deferred ${a.kind} ${path}: ${e.message}`);
         } else {
           const message = e instanceof Error ? e.message : String(e);
           result.errors.push({ path, message });

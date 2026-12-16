@@ -1,9 +1,10 @@
 {
   "id": "synced-up",
   "name": "Synced Up",
-  "version": "0.2.0",
-  "minAppVersion": "1.5.0",
-  "description": "Reliable two-way sync with Dropbox with content hashing, incremental changes and safe conflict handling. Works on iOS.",
+  "version": "0.2.1",
+  "minAppVersion": "1.5.1",
+  "description": "Sync your vault both ways with a Dropbox folder, comparing file content and keeping both versions on conflicts. Works on iPhone, iPad, Android and desktop.",
   "author": "vicmosin",
-  "isDesktopOnly": false
+  "isDesktopOnly": false,
+  "authorUrl": "https://github.com/vicmosin"
 }

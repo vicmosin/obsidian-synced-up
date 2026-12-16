@@ -58,7 +58,7 @@ export interface DropboxClientOptions {
 export class DropboxClient implements RemoteFs {
   private readonly sleep: (ms: number) => Promise<void>;
   constructor(private readonly o: DropboxClientOptions) {
-    this.sleep = o.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+    this.sleep = o.sleep ?? ((ms) => new Promise((r) => window.setTimeout(r, ms)));
   }
 
   // ---- RemoteFs ---------------------------------------------------------
@@ -129,7 +129,7 @@ export class DropboxClient implements RemoteFs {
    * Immediate subfolders of an absolute Dropbox path ("" = root), for the
    * folder picker. Independent of the configured sync root.
    */
-  async listFolder(absPath: string): Promise<FolderListing> {
+  async listFolder(absPath: string, configDir: string): Promise<FolderListing> {
     const path = rootToApiPath(absPath);
     const folders: { name: string; path: string }[] = [];
     let isVault = false;
@@ -141,7 +141,7 @@ export class DropboxClient implements RemoteFs {
     for (;;) {
       for (const e of page.entries) {
         if (e[".tag"] !== "folder") continue;
-        if (e.name === ".obsidian") isVault = true;
+        if (e.name.toLowerCase() === configDir.toLowerCase()) isVault = true;
         else folders.push({ name: e.name, path: e.path_display ?? `${path}/${e.name}` });
       }
       if (!page.has_more) break;

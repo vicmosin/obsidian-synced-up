@@ -8,7 +8,7 @@
 const BLOCK = 4 * 1024 * 1024;
 
 export async function dropboxContentHash(data: ArrayBuffer): Promise<string> {
-  const subtle = globalThis.crypto.subtle;
+  const subtle = crypto.subtle;
   const n = Math.max(1, Math.ceil(data.byteLength / BLOCK));
   const blocks = data.byteLength === 0 ? 0 : n;
   const concat = new Uint8Array(blocks * 32);
