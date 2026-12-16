@@ -1,7 +1,7 @@
 {
   "id": "synced-up",
   "name": "Synced Up",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "minAppVersion": "1.5.1",
   "description": "Sync your vault both ways with a Dropbox folder, comparing file content and keeping both versions on conflicts. Works on iPhone, iPad, Android and desktop.",
   "author": "vicmosin",
