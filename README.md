@@ -4,6 +4,8 @@ Reliable two-way sync between an Obsidian vault and a Dropbox folder, designed f
 **Obsidian on iOS** (also works on Android and desktop). On a Mac you can keep using the
 official Dropbox client; this plugin syncs the same folder from the phone.
 
+![Synced Up: edits flow between iPhone and Mac through Dropbox, and conflicting edits keep both versions](docs/how-it-works.gif)
+
 ## How it stays reliable
 
 | Problem in other sync plugins | What this plugin does |
@@ -110,6 +112,8 @@ The sync logic is independent of Obsidian:
 - `src/dropbox/`: Dropbox HTTP API client and PKCE auth
 - `src/obsidian/`: vault adapter, state file, settings and UI
 - `docs/`: website and privacy policy (GitHub Pages); `assets/icon.svg` is the icon source
+- `media/`: the README animation, made with [Remotion](https://www.remotion.dev)
+  (`cd media && npm install && npm run render`; `npm run studio` to edit it live)
 
 To release, bump `version` in `manifest.json`, `package.json` and `versions.json`
 and merge to `main`. GitHub Actions then builds and publishes the release that BRAT installs.
