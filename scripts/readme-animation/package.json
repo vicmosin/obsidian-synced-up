@@ -4,7 +4,7 @@
   "description": "README animation, rendered with Remotion. Not part of the plugin.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts HowItWorks out/how-it-works.mp4 && ffmpeg -y -i out/how-it-works.mp4 -vf \"fps=20,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=sierra2_4a\" ../docs/how-it-works.gif"
+    "render": "remotion render src/index.ts HowItWorks out/how-it-works.mp4 && ffmpeg -y -i out/how-it-works.mp4 -vf \"fps=20,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=sierra2_4a\" ../../docs/how-it-works.gif"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.550",

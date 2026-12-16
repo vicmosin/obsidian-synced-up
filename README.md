@@ -112,8 +112,8 @@ The sync logic is independent of Obsidian:
 - `src/dropbox/`: Dropbox HTTP API client and PKCE auth
 - `src/obsidian/`: vault adapter, state file, settings and UI
 - `docs/`: website and privacy policy (GitHub Pages); `assets/icon.svg` is the icon source
-- `media/`: the README animation, made with [Remotion](https://www.remotion.dev)
-  (`cd media && npm install && npm run render`; `npm run studio` to edit it live)
+- `scripts/readme-animation/`: the README animation, made with [Remotion](https://www.remotion.dev)
+  (`cd scripts/readme-animation && npm install && npm run render`; `npm run studio` to edit it live)
 
 To release, bump `version` in `manifest.json`, `package.json` and `versions.json`
 and merge to `main`. GitHub Actions then builds and publishes the release that BRAT installs.
