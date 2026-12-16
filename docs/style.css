@@ -1,6 +1,6 @@
-:root { --accent: #0f766e; --fg: #1f2933; --muted: #52606d; --bg: #ffffff; --card: #f4f7f6; }
+:root { --accent: #be123c; --fg: #1f2933; --muted: #52606d; --bg: #ffffff; --card: #faf3f4; }
 @media (prefers-color-scheme: dark) {
-  :root { --accent: #2dd4bf; --fg: #e4e7eb; --muted: #9aa5b1; --bg: #111614; --card: #1b2220; }
+  :root { --accent: #fb7185; --fg: #e9e4e5; --muted: #a39a9c; --bg: #151213; --card: #221c1e; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); }
