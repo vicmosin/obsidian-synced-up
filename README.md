@@ -56,9 +56,9 @@ treated as a conflict, without changing anything. *Show sync log* shows what hap
 
 ## Setup
 
-1. Install the plugin. Until it is in the community plugin list, use
-   [BRAT](https://github.com/TfTHacker/obsidian42-brat): *BRAT → Add beta plugin* →
-   `vicmosin/obsidian-synced-up`.
+1. Install the plugin: Settings → *Community plugins* → **Browse**, search for
+   *Synced Up*, then **Install** and **Enable**. Or open it directly:
+   [obsidian.md/plugins?id=synced-up](https://obsidian.md/plugins?id=synced-up).
 2. Settings → *Synced Up* → **Connect**, sign in to Dropbox and press **Allow**.
    If you are not returned to Obsidian automatically, use **Connect with code** and paste
    the code Dropbox shows.
@@ -132,7 +132,8 @@ The sync logic is independent of Obsidian:
   (`cd scripts/readme-animation && npm install && npm run render`; `npm run studio` to edit it live)
 
 To release, bump `version` in `manifest.json`, `package.json` and `versions.json`
-and merge to `main`. GitHub Actions then builds and publishes the release that BRAT installs.
+and merge to `main`. GitHub Actions then builds and publishes the release, and Obsidian
+offers it as an update.
 
 ## Disclaimer
 
